@@ -92,11 +92,16 @@ impl<'a, W: Write + Seek> Sheet<'a, W> {
         self.current_row_num
     }
 
-    pub(crate) fn new(name: String, id: u16, writer: &'a mut ZipWriter<W>) -> Result<Self> {
+    pub(crate) fn new(
+        name: String,
+        id: u16,
+        writer: &'a mut ZipWriter<W>,
+        use_zip64: bool,
+    ) -> Result<Self> {
         let options = SimpleFileOptions::default()
             .compression_method(zip::CompressionMethod::Deflated)
             .compression_level(Some(1))
-            .large_file(true);
+            .large_file(use_zip64);
 
         writer.start_file(format!("xl/worksheets/sheet{}.xml", id), options)?;
         writer.write_all(b"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheetData>")?;

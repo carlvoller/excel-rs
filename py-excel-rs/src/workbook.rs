@@ -44,10 +44,18 @@ pub struct PyWorkBook {
 #[pymethods]
 impl PyWorkBook {
     /// Create a new empty workbook.
+    ///
+    /// Args:
+    ///     use_zip64: Use ZIP64 extensions, which let a worksheet's XML exceed
+    ///         4 GiB. Defaults to ``True``. Pass ``False`` for files that must
+    ///         open in readers without ZIP64 support, such as LibreOffice.
     #[new]
-    pub fn new() -> PyWorkBook {
+    #[pyo3(signature = (use_zip64=true))]
+    pub fn new(use_zip64: bool) -> PyWorkBook {
+        let mut workbook = WorkBook::new(Cursor::new(vec![]));
+        workbook.use_zip64(use_zip64);
         PyWorkBook {
-            workbook: Some(WorkBook::new(Cursor::new(vec![]))),
+            workbook: Some(workbook),
         }
     }
 
