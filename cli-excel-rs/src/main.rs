@@ -100,6 +100,12 @@ fn cli() -> Command {
                         .long("comment")
                         .value_name("CHAR")
                         .help("Skip lines beginning with this character"),
+                )
+                .arg(
+                    Arg::new("no-zip64")
+                        .long("no-zip64")
+                        .action(ArgAction::SetTrue)
+                        .help("Disable ZIP64 so readers without ZIP64 support, such as LibreOffice, can open the file. Fails if the sheet's XML exceeds 4 GiB"),
                 ),
         )
 }
@@ -110,6 +116,7 @@ fn cmd_csv(m: &clap::ArgMatches) -> Result<()> {
     let sheet_name = m.get_one::<String>("sheet").unwrap().clone();
     let tsv = m.get_flag("tsv");
     let no_header = m.get_flag("no-header");
+    let use_zip64 = !m.get_flag("no-zip64");
 
     let delimiter = if tsv {
         b'\t'
@@ -149,6 +156,7 @@ fn cmd_csv(m: &clap::ArgMatches) -> Result<()> {
         .with_context(|| format!("failed to create '{}'", output_path.display()))?;
 
     let mut workbook = WorkBook::new(output_file);
+    workbook.use_zip64(use_zip64);
     let mut worksheet = workbook
         .new_worksheet(sheet_name)
         .context("failed to create worksheet")?;
